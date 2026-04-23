@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peace Camp — Booking Dashboard</title>
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --card: #ffffff;
+    --primary: #2d6a4f;
+    --primary-light: #52b788;
+    --primary-fade: rgba(45,106,79,0.08);
+    --accent: #d4a373;
+    --accent2: #e76f51;
+    --text: #2b2b2b;
+    --text-muted: #6b7280;
+    --border: #e5e1db;
+    --booking: #b7e4c7;
+    --airbnb: #ff5a5f;
+    --bookingcom: #003580;
+    --direct: #52b788;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, #1b4332 100%);
+    color: white;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; }
+  .header h1 span { font-weight: 300; opacity: .8; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .live-dot { width: 10px; height: 10px; background: #6ee7b7; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .last-update { font-size: .82rem; opacity: .75; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-white { background: white; color: var(--primary); }
+  .btn-white:hover { background: #e8f5e9; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: #245a40; }
+  .btn-danger { background: var(--accent2); color: white; }
+  .btn-danger:hover { background: #c45a3e; }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ── Layout ── */
+  .container { max-width: 1360px; margin: 0 auto; padding: 24px; }
+
+  /* ── Setup Banner ── */
+  .setup-banner {
+    background: linear-gradient(135deg, #fff7ed, #fef3c7);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .setup-banner h2 { color: var(--accent2); font-size: 1.1rem; margin-bottom: 8px; }
+  .setup-banner p { font-size: .9rem; color: #78350f; line-height: 1.6; }
+  .setup-banner input {
+    width: 100%;
+    max-width: 600px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    font-size: .9rem;
+    margin: 12px 0;
+    outline: none;
+  }
+  .setup-banner input:focus { border-color: var(--primary); }
+  .setup-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* ── KPI Cards ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--primary);
+  }
+  .kpi-label { font-size: .78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  .kpi-value { font-size: 2rem; font-weight: 700; color: var(--primary); margin: 4px 0; }
+  .kpi-sub { font-size: .82rem; color: var(--text-muted); }
+  .kpi.accent { border-left-color: var(--accent); }
+  .kpi.accent .kpi-value { color: var(--accent2); }
+  .kpi.blue { border-left-color: var(--bookingcom); }
+  .kpi.blue .kpi-value { color: var(--bookingcom); }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 1.2rem; }
+
+  /* ── Calendar ── */
+  .calendar-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .calendar-controls select {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    font-size: .85rem;
+    background: white;
+  }
+  .calendar-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+    font-size: .78rem;
+  }
+  .calendar-table th {
+    padding: 6px 4px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: .72rem;
+  }
+  .calendar-table td {
+    text-align: center;
+    padding: 4px 2px;
+    height: 36px;
+    border-radius: 6px;
+    position: relative;
+    cursor: default;
+    font-weight: 500;
+  }
+  .calendar-table .tent-label {
+    text-align: left;
+    font-weight: 700;
+    color: var(--primary);
+    padding-left: 8px;
+    white-space: nowrap;
+    position: sticky;
+    left: 0;
+    background: var(--card);
+    z-index: 2;
+  }
+  .calendar-table .day-header { font-size: .68rem; }
+  .calendar-table .today { outline: 2px solid var(--accent2); outline-offset: -2px; border-radius: 6px; }
+  .cell-empty { background: #f9fafb; }
+  .cell-booked { color: white; font-weight: 700; font-size: .7rem; }
+  .cell-booked.platform-airbnb { background: var(--airbnb); }
+  .cell-booked.platform-booking { background: var(--bookingcom); }
+  .cell-booked.platform-direct { background: var(--direct); }
+  .cell-booked.platform-other { background: var(--accent); }
+  .calendar-scroll { overflow-x: auto; padding-bottom: 8px; }
+
+  .legend { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--text-muted); }
+  .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+
+  /* ── Groups Table ── */
+  .table-wrap { overflow-x: auto; }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .85rem;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+  .data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table tr:hover { background: var(--primary-fade); }
+  .platform-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: .75rem;
+    font-weight: 600;
+    color: white;
+  }
+  .platform-badge.airbnb { background: var(--airbnb); }
+  .platform-badge.booking { background: var(--bookingcom); }
+  .platform-badge.direct { background: var(--direct); }
+  .platform-badge.other { background: var(--accent); }
+
+  /* ── Occupancy Bar Chart ── */
+  .occ-chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 8px; }
+  .occ-bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    min-width: 8px;
+    position: relative;
+    transition: height .3s;
+    cursor: default;
+  }
+  .occ-bar:hover { opacity: .85; }
+  .occ-bar .tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: .72rem;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .occ-bar:hover .tip { display: block; }
+  .occ-labels { display: flex; gap: 3px; font-size: .62rem; color: var(--text-muted); margin-top: 4px; }
+  .occ-labels span { flex: 1; text-align: center; min-width: 8px; }
+
+  /* ── Booking Form Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    width: 90%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal h2 { font-size: 1.2rem; margin-bottom: 20px; color: var(--primary); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: .8rem; font-weight: 600; color: var(--text-muted); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: .88rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--primary);
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .form-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ── Platform distribution ── */
+  .platform-dist { display: flex; gap: 12px; margin-top: 8px; }
+  .platform-stat {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--primary-fade);
+  }
+  .platform-stat .num { font-size: 1.5rem; font-weight: 700; }
+  .platform-stat .lbl { font-size: .75rem; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .container { padding: 12px; }
+    .header { padding: 16px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .platform-dist { flex-direction: column; }
+  }
+
+  /* ── No-data state ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+  }
+  .empty-state .big { font-size: 3rem; margin-bottom: 12px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; background: #f1f0ec; border-radius: 10px; padding: 4px; }
+  .tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all .15s;
+  }
+  .tab.active { background: white; color: var(--primary); box-shadow: var(--shadow); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<div class="header">
+  <h1>Peace Camp <span>Booking Dashboard</span></h1>
+  <div class="header-right">
+    <div class="live-dot" id="liveDot"></div>
+    <span class="last-update" id="lastUpdate">Connecting...</span>
+    <button class="btn btn-white" onclick="openModal()">+ New Booking</button>
+    <button class="btn btn-white" onclick="loadData()" title="Refresh now">↻ Refresh</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ══════════ SETUP ══════════ -->
+  <div class="setup-banner" id="setupBanner">
+    <h2>Initial Setup — Connect your Google Sheet</h2>
+    <p>
+      1. Create a Google Sheet with these columns in Row 1:<br>
+      <strong>A:</strong> Booking ID &nbsp;|&nbsp; <strong>B:</strong> Check-in &nbsp;|&nbsp; <strong>C:</strong> Check-out &nbsp;|&nbsp;
+      <strong>D:</strong> Tent &nbsp;|&nbsp; <strong>E:</strong> Guests &nbsp;|&nbsp; <strong>F:</strong> Platform &nbsp;|&nbsp;
+      <strong>G:</strong> Group Name &nbsp;|&nbsp; <strong>H:</strong> Contact &nbsp;|&nbsp; <strong>I:</strong> Notes<br><br>
+      2. <strong>Important:</strong> Go to <strong>File → Share → Publish to web</strong> → select <em>Entire Document</em> → click <strong>Publish</strong>. (This makes the data readable by the dashboard.)<br><br>
+      3. Also click <strong>Share</strong> (top right) and set access to <strong>"Anyone with the link"</strong> can view.<br><br>
+      4. Copy the <strong>URL from your browser's address bar</strong> and paste it below.<br>
+      <em>(It looks like https://docs.google.com/spreadsheets/d/ABCDE.../edit#gid=0)</em><br><br>
+      5. <strong>Optional:</strong> To also add bookings from this dashboard, deploy the Apps Script (see the setup guide).
+    </p>
+    <div class="setup-row">
+      <input type="text" id="sheetUrl" placeholder="Paste your Google Sheet URL here..." value="">
+      <button class="btn btn-primary" onclick="saveConfig()">Connect</button>
+    </div>
+    <div class="setup-row" style="margin-top:8px">
+      <input type="text" id="scriptUrl" placeholder="(Optional) Paste your Apps Script Web App URL here...">
+      <button class="btn btn-ghost" onclick="saveScriptUrl()">Save</button>
+      <button class="btn btn-ghost" onclick="loadDemoData()">Try with demo data</button>
+    </div>
+  </div>
+
+  <!-- ══════════ KPIs ══════════ -->
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi"><div class="kpi-label">Today's Occupancy</div><div class="kpi-value" id="kpiOcc">—</div><div class="kpi-sub" id="kpiOccSub">of 10 tents</div></div>
+    <div class="kpi accent"><div class="kpi-label">Current Guests</div><div class="kpi-value" id="kpiGuests">—</div><div class="kpi-sub">people on site</div></div>
+    <div class="kpi blue"><div class="kpi-label">Active Groups</div><div class="kpi-value" id="kpiGroups">—</div><div class="kpi-sub" id="kpiGroupsSub">groups today</div></div>
+    <div class="kpi"><div class="kpi-label">Upcoming (7 days)</div><div class="kpi-value" id="kpiUpcoming">—</div><div class="kpi-sub">new arrivals</div></div>
+  </div>
+
+  <!-- ══════════ TABS ══════════ -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('calendar')">Calendar View</button>
+    <button class="tab" onclick="switchTab('occupancy')">Occupancy Chart</button>
+    <button class="tab" onclick="switchTab('groups')">Groups & Bookings</button>
+    <button class="tab" onclick="switchTab('platforms')">Platform Stats</button>
+  </div>
+
+  <!-- ── Calendar ── -->
+  <div class="card tab-panel" id="panel-calendar">
+    <div class="card-title"><span class="icon">📅</span> Tent Occupancy Calendar</div>
+    <div class="calendar-controls">
+      <button class="btn btn-ghost" onclick="calNav(-1)">← Prev</button>
+      <select id="calMonth" onchange="renderCalendar()"></select>
+      <select id="calYear" onchange="renderCalendar()"></select>
+      <button class="btn btn-ghost" onclick="calNav(1)">Next →</button>
+    </div>
+    <div class="calendar-scroll">
+      <table class="calendar-table" id="calTable"></table>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--airbnb)"></div> Airbnb</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--bookingcom)"></div> Booking.com</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--direct)"></div> Direct</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Other</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f9fafb;border:1px solid #ddd"></div> Free</div>
+    </div>
+  </div>
+
+  <!-- ── Occupancy Chart ── -->
+  <div class="card tab-panel" id="panel-occupancy" style="display:none">
+    <div class="card-title"><span class="icon">📊</span> 30-Day Occupancy Overview</div>
+    <div class="occ-chart" id="occChart"></div>
+    <div class="occ-labels" id="occLabels"></div>
+  </div>
+
+  <!-- ── Groups ── -->
+  <div class="card tab-panel" id="panel-groups" style="display:none">
+    <div class="card-title"><span class="icon">👥</span> All Bookings</div>
+    <div class="table-wrap">
+      <table class="data-table" id="groupsTable">
+        <thead>
+          <tr>
+            <th>ID</th><th>Check-in</th><th>Check-out</th><th>Tent</th><th>Guests</th>
+            <th>Platform</th><th>Group</th><th>Contact</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="groupsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Platform Stats ── -->
+  <div class="card tab-panel" id="panel-platforms" style="display:none">
+    <div class="card-title"><span class="icon">🏷️</span> Bookings by Platform</div>
+    <div class="platform-dist" id="platformDist"></div>
+    <div style="margin-top:24px">
+      <div class="card-title"><span class="icon">📈</span> Monthly Occupancy Rate</div>
+      <div class="occ-chart" id="monthlyChart" style="height:150px"></div>
+      <div class="occ-labels" id="monthlyLabels"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ BOOKING MODAL ══════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2>Add New Booking</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Check-in Date</label>
+        <input type="date" id="fCheckin">
+      </div>
+      <div class="form-group">
+        <label>Check-out Date</label>
+        <input type="date" id="fCheckout">
+      </div>
+      <div class="form-group">
+        <label>Tent Number</label>
+        <select id="fTent">
+          <option value="">Select...</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Number of Guests</label>
+        <input type="number" id="fGuests" min="1" value="1">
+      </div>
+      <div class="form-group">
+        <label>Booking Platform</label>
+        <select id="fPlatform">
+          <option value="Direct">Direct / Phone / Email</option>
+          <option value="Airbnb">Airbnb</option>
+          <option value="Booking.com">Booking.com</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Group Name</label>
+        <input type="text" id="fGroup" placeholder="e.g. Youth Group Berlin">
+      </div>
+      <div class="form-group">
+        <label>Contact Person</label>
+        <input type="text" id="fContact" placeholder="Name or email">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="fNotes" placeholder="Dietary needs, arrival time, etc."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitBooking()">Add Booking</button>
+    </div>
+    <p id="formMsg" style="margin-top:12px;font-size:.85rem;color:var(--accent2);display:none"></p>
+  </div>
+</div>
+
+<script>
+// ══════════ CONFIG ══════════
+const TOTAL_TENTS = 10;
+const REFRESH_INTERVAL = 30000; // 30 sec
+let CONFIG = JSON.parse(localStorage.getItem('pcDashConfig') || '{}');
+let bookings = [];
+let refreshTimer;
+
+// ══════════ SETUP ══════════
+function extractSheetId(url) {
+  // Handle various Google Sheets URL formats
+  let m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  m = url.match(/\/d\/e\/(2PACX[a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  // If it looks like a bare ID
+  if (/^[a-zA-Z0-9_-]{20,}$/.test(url)) return url;
+  return null;
+}
+
+function saveConfig() {
+  const url = document.getElementById('sheetUrl').value.trim();
+  if (!url) return;
+  const sheetId = extractSheetId(url);
+  if (!sheetId) {
+    alert('Could not find a valid Google Sheet ID in that URL. Please paste the full URL from your browser address bar.');
+    return;
+  }
+  CONFIG.sheetId = sheetId;
+  CONFIG.csvUrl = url; // keep original for display
+  localStorage.setItem('pcDashConfig', JSON.stringify(CONFIG));
+  document.getElementById('setupBanner').style.display = 'none';
+  loadData();
+}
+function saveScriptUrl() {
+  CONFIG.scriptUrl = document.getElementById('scriptUrl').value.trim();
+  localStorage.setItem('pcDashConfig', JSON.stringify(CONFIG));
+  alert('Apps Script URL saved!');
+}
+
+// ══════════ DATA LOADING — tries 3 methods ══════════
+let jsonpCounter = 0;
+let loadAttempt = 0;
+
+function loadData() {
+  if (!CONFIG.sheetId && !CONFIG.csvUrl && bookings.length === 0) {
+    document.getElementById('setupBanner').style.display = 'block';
+    return;
+  }
+  if (CONFIG.sheetId) {
+    loadAttempt = 0;
+    tryLoadMethod();
+  } else {
+    document.getElementById('lastUpdate').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    renderAll();
+  }
+}
+
+function tryLoadMethod() {
+  loadAttempt++;
+  if (loadAttempt === 1) tryJSONP();
+  else if (loadAttempt === 2) tryFetchCSV();
+  else if (loadAttempt === 3) tryFetchGvizText();
+  else {
+    document.getElementById('lastUpdate').textContent =
+      'Cannot connect. Make sure the sheet is published (File > Share > Publish to web).';
+  }
+}
+
+// Method 1: JSONP via Google Visualization API (works from file://)
+function tryJSONP() {
+  const cbName = '_pcCb' + (jsonpCounter++);
+  const url = 'https://docs.google.com/spreadsheets/d/' +
+    CONFIG.sheetId + '/gviz/tq?tqx=responseHandler:' + cbName + '&sheet=Bookings';
+
+  window[cbName] = function(response) {
+    delete window[cbName];
+    if (el.parentNode) el.parentNode.removeChild(el);
+    if (response && response.table && response.table.rows && response.table.rows.length > 0) {
+      onDataLoaded(parseGviz(response));
+    } else {
+      // Got a response but no data — try without sheet param
+      tryJSONPFallback();
+    }
+  };
+
+  var el = document.createElement('script');
+  el.src = url;
+  el.onerror = function() {
+    delete window[cbName];
+    if (el.parentNode) el.parentNode.removeChild(el);
+    tryLoadMethod(); // try next method
+  };
+  document.body.appendChild(el);
+}
+
+// Method 1b: JSONP without sheet parameter
+function tryJSONPFallback() {
+  const cbName = '_pcCb' + (jsonpCounter++);
+  const url = 'https://docs.google.com/spreadsheets/d/' +
+    CONFIG.sheetId + '/gviz/tq?tqx=responseHandler:' + cbName;
+
+  window[cbName] = function(response) {
+    delete window[cbName];
+    if (el.parentNode) el.parentNode.removeChild(el);
+    if (response && response.table && response.table.rows) {
+      onDataLoaded(parseGviz(response));
+    } else {
+      loadAttempt = 2;
+      tryLoadMethod();
+    }
+  };
+
+  var el = document.createElement('script');
+  el.src = url;
+  el.onerror = function() {
+    delete window[cbName];
+    if (el.parentNode) el.parentNode.removeChild(el);
+    loadAttempt = 2;
+    tryLoadMethod();
+  };
+  document.body.appendChild(el);
+}
+
+// Method 2: Fetch the published CSV endpoint
+async function tryFetchCSV() {
+  try {
+    const url = 'https://docs.google.com/spreadsheets/d/' +
+      CONFIG.sheetId + '/pub?gid=0&single=true&output=csv';
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const text = await resp.text();
+    if (text.includes('<!DOCTYPE') || text.length < 10) throw new Error('Not CSV');
+    onDataLoaded(parseCSV(text));
+  } catch(e) {
+    tryLoadMethod();
+  }
+}
+
+// Method 3: Fetch gviz as text and parse manually
+async function tryFetchGvizText() {
+  try {
+    const url = 'https://docs.google.com/spreadsheets/d/' +
+      CONFIG.sheetId + '/gviz/tq?tqx=out:csv';
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const text = await resp.text();
+    if (text.includes('<!DOCTYPE') || text.length < 10) throw new Error('Not CSV');
+    onDataLoaded(parseCSV(text));
+  } catch(e) {
+    // All methods failed
+    document.getElementById('lastUpdate').textContent =
+      'Cannot connect. Please check: 1) Sheet is published to web, 2) URL is correct.';
+  }
+}
+
+function onDataLoaded(data) {
+  bookings = data;
+  document.getElementById('setupBanner').style.display = 'none';
+  document.getElementById('lastUpdate').textContent =
+    'Updated ' + new Date().toLocaleTimeString() + ' (' + bookings.length + ' bookings)';
+  renderAll();
+}
+
+function parseGviz(response) {
+  const table = response.table;
+  if (!table || !table.rows) return [];
+  const result = [];
+  for (let i = 0; i < table.rows.length; i++) {
+    const cells = table.rows[i].c;
+    if (!cells || cells.length < 5) continue;
+    const val = (idx) => {
+      if (!cells[idx]) return '';
+      if (cells[idx].v && typeof cells[idx].v === 'string' && cells[idx].v.startsWith('Date(')) {
+        const parts = cells[idx].v.replace('Date(','').replace(')','').split(',');
+        const y = parts[0], m = String(parseInt(parts[1])+1).padStart(2,'0'), d = String(parts[2]).trim().padStart(2,'0');
+        return y + '-' + m + '-' + d;
+      }
+      if (cells[idx].f) return cells[idx].f;
+      return cells[idx].v != null ? String(cells[idx].v) : '';
+    };
+    result.push({
+      id: val(0) || String(i+1),
+      checkin: val(1),
+      checkout: val(2),
+      tent: parseInt(val(3)) || 0,
+      guests: parseInt(val(4)) || 1,
+      platform: val(5) || 'Direct',
+      group: val(6) || '',
+      contact: val(7) || '',
+      notes: val(8) || ''
+    });
+  }
+  return result;
+}
+
+function parseCSV(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+  if (lines.length < 2) return [];
+  const result = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseCSVLine(lines[i]);
+    if (cols.length < 5) continue;
+    result.push({
+      id: cols[0] || String(i),
+      checkin: cols[1],
+      checkout: cols[2],
+      tent: parseInt(cols[3]) || 0,
+      guests: parseInt(cols[4]) || 1,
+      platform: cols[5] || 'Direct',
+      group: cols[6] || '',
+      contact: cols[7] || '',
+      notes: cols[8] || ''
+    });
+  }
+  return result;
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i+1] === '"') { current += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else current += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { result.push(current.trim()); current = ''; }
+      else current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+// ══════════ DEMO DATA ══════════
+function loadDemoData() {
+  const today = new Date();
+  const d = (offset) => {
+    const dt = new Date(today);
+    dt.setDate(dt.getDate() + offset);
+    return dt.toISOString().split('T')[0];
+  };
+  bookings = [
+    { id:'1', checkin:d(-3), checkout:d(2), tent:1, guests:2, platform:'Airbnb', group:'Müller Family', contact:'Hans Müller', notes:'Vegetarian' },
+    { id:'2', checkin:d(-1), checkout:d(4), tent:2, guests:4, platform:'Booking.com', group:'Youth Group Berlin', contact:'Anna Schmidt', notes:'Late arrival ~20:00' },
+    { id:'3', checkin:d(0), checkout:d(3), tent:3, guests:3, platform:'Direct', group:'Peace Collective', contact:'Maria Weber', notes:'' },
+    { id:'4', checkin:d(-5), checkout:d(-1), tent:4, guests:2, platform:'Airbnb', group:'', contact:'Tom Brown', notes:'Checked out' },
+    { id:'5', checkin:d(1), checkout:d(6), tent:4, guests:5, platform:'Direct', group:'School Workshop', contact:'Lehrer Fischer', notes:'Need extra chairs' },
+    { id:'6', checkin:d(0), checkout:d(1), tent:5, guests:1, platform:'Booking.com', group:'', contact:'Lena Kraft', notes:'Day visit' },
+    { id:'7', checkin:d(3), checkout:d(7), tent:6, guests:3, platform:'Airbnb', group:'Yoga Retreat', contact:'Sophie Berger', notes:'Quiet area preferred' },
+    { id:'8', checkin:d(-2), checkout:d(5), tent:7, guests:2, platform:'Direct', group:'Peace Collective', contact:'Jan Nowak', notes:'' },
+    { id:'9', checkin:d(5), checkout:d(10), tent:1, guests:4, platform:'Booking.com', group:'Family Huber', contact:'Klaus Huber', notes:'Bringing dog' },
+    { id:'10', checkin:d(-4), checkout:d(0), tent:8, guests:2, platform:'Airbnb', group:'', contact:'Elise Blanc', notes:'' },
+  ];
+  document.getElementById('setupBanner').style.display = 'none';
+  renderAll();
+}
+
+// ══════════ RENDERING ══════════
+function renderAll() {
+  renderKPIs();
+  renderCalendar();
+  renderOccupancy();
+  renderGroups();
+  renderPlatforms();
+}
+
+function toDate(s) {
+  const parts = s.includes('/') ? s.split('/') : s.split('-');
+  if (parts[0].length === 4) return new Date(+parts[0], +parts[1]-1, +parts[2]);
+  // handle MM/DD/YYYY or DD/MM/YYYY — assume ISO or similar
+  return new Date(s);
+}
+function dayStr(d) { return d.toISOString().split('T')[0]; }
+function sameDay(a,b) { return dayStr(a)===dayStr(b); }
+
+function getBookingsOnDate(dt) {
+  const ds = dayStr(dt);
+  return bookings.filter(b => {
+    const ci = dayStr(toDate(b.checkin));
+    const co = dayStr(toDate(b.checkout));
+    return ds >= ci && ds < co;
+  });
+}
+
+// ── KPIs ──
+function renderKPIs() {
+  const today = new Date();
+  const active = getBookingsOnDate(today);
+  const tentsOcc = new Set(active.map(b => b.tent)).size;
+  const guests = active.reduce((s,b) => s + b.guests, 0);
+  const groups = new Set(active.filter(b=>b.group).map(b=>b.group)).size;
+
+  // upcoming 7 days
+  let upcoming = 0;
+  for (let i = 1; i <= 7; i++) {
+    const d = new Date(today); d.setDate(d.getDate()+i);
+    const ds = dayStr(d);
+    upcoming += bookings.filter(b => dayStr(toDate(b.checkin)) === ds).length;
+  }
+
+  document.getElementById('kpiOcc').textContent = tentsOcc;
+  document.getElementById('kpiOccSub').textContent = `of ${TOTAL_TENTS} tents (${Math.round(tentsOcc/TOTAL_TENTS*100)}%)`;
+  document.getElementById('kpiGuests').textContent = guests;
+  document.getElementById('kpiGroups').textContent = groups;
+  document.getElementById('kpiGroupsSub').textContent = `${active.length} booking(s) today`;
+  document.getElementById('kpiUpcoming').textContent = upcoming;
+}
+
+// ── Calendar ──
+function initCalSelectors() {
+  const mSel = document.getElementById('calMonth');
+  const ySel = document.getElementById('calYear');
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  months.forEach((m,i) => { const o = document.createElement('option'); o.value=i; o.textContent=m; mSel.appendChild(o); });
+  const now = new Date();
+  for (let y = now.getFullYear()-1; y <= now.getFullYear()+1; y++) {
+    const o = document.createElement('option'); o.value=y; o.textContent=y; ySel.appendChild(o);
+  }
+  mSel.value = now.getMonth();
+  ySel.value = now.getFullYear();
+}
+function calNav(dir) {
+  const mSel = document.getElementById('calMonth');
+  const ySel = document.getElementById('calYear');
+  let m = +mSel.value + dir, y = +ySel.value;
+  if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+  mSel.value = m; ySel.value = y;
+  renderCalendar();
+}
+function renderCalendar() {
+  const month = +document.getElementById('calMonth').value;
+  const year = +document.getElementById('calYear').value;
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const today = new Date();
+
+  let html = '<tr><th class="tent-label">Tent</th>';
+  for (let d=1; d<=daysInMonth; d++) {
+    const dt = new Date(year, month, d);
+    const wd = ['Su','Mo','Tu','We','Th','Fr','Sa'][dt.getDay()];
+    const isToday = sameDay(dt, today);
+    html += `<th class="day-header ${isToday?'today':''}">${wd}<br>${d}</th>`;
+  }
+  html += '</tr>';
+
+  for (let t = 1; t <= TOTAL_TENTS; t++) {
+    html += `<tr><td class="tent-label">⛺ ${t}</td>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt = new Date(year, month, d);
+      const isToday = sameDay(dt, today);
+      const bk = bookings.find(b => {
+        if (b.tent !== t) return false;
+        const ci = dayStr(toDate(b.checkin));
+        const co = dayStr(toDate(b.checkout));
+        return dayStr(dt) >= ci && dayStr(dt) < co;
+      });
+      if (bk) {
+        const pClass = platformClass(bk.platform);
+        const label = bk.group || bk.contact || bk.platform;
+        html += `<td class="cell-booked platform-${pClass} ${isToday?'today':''}" title="${label}\n${bk.guests} guests\n${bk.checkin} → ${bk.checkout}">${bk.guests}</td>`;
+      } else {
+        html += `<td class="cell-empty ${isToday?'today':''}"></td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  document.getElementById('calTable').innerHTML = html;
+}
+
+function platformClass(p) {
+  const pl = (p||'').toLowerCase();
+  if (pl.includes('airbnb')) return 'airbnb';
+  if (pl.includes('booking')) return 'booking';
+  if (pl.includes('direct') || pl.includes('phone') || pl.includes('email')) return 'direct';
+  return 'other';
+}
+
+// ── Occupancy Chart (30 days) ──
+function renderOccupancy() {
+  const today = new Date();
+  const chart = document.getElementById('occChart');
+  const labels = document.getElementById('occLabels');
+  let html = '', lhtml = '';
+  for (let i = -7; i < 23; i++) {
+    const dt = new Date(today); dt.setDate(dt.getDate()+i);
+    const active = getBookingsOnDate(dt);
+    const tents = new Set(active.map(b=>b.tent)).size;
+    const pct = tents / TOTAL_TENTS * 100;
+    const color = pct >= 80 ? 'var(--accent2)' : pct >= 50 ? 'var(--accent)' : 'var(--primary-light)';
+    const isToday = i === 0;
+    html += `<div class="occ-bar" style="height:${Math.max(pct,3)}%;background:${color};${isToday?'outline:2px solid var(--text);outline-offset:1px':''}"><span class="tip">${dt.toLocaleDateString()}: ${tents}/${TOTAL_TENTS} tents</span></div>`;
+    if (i % 5 === 0) lhtml += `<span>${dt.getDate()}/${dt.getMonth()+1}</span>`;
+    else lhtml += '<span></span>';
+  }
+  chart.innerHTML = html;
+  labels.innerHTML = lhtml;
+}
+
+// ── Groups Table ──
+function renderGroups() {
+  const body = document.getElementById('groupsBody');
+  const sorted = [...bookings].sort((a,b) => toDate(a.checkin) - toDate(b.checkin));
+  const today = dayStr(new Date());
+  body.innerHTML = sorted.map(b => {
+    const isActive = today >= dayStr(toDate(b.checkin)) && today < dayStr(toDate(b.checkout));
+    const pClass = platformClass(b.platform);
+    return `<tr style="${isActive?'background:var(--primary-fade)':''}">
+      <td>${b.id}</td>
+      <td>${b.checkin}</td>
+      <td>${b.checkout}</td>
+      <td>⛺ ${b.tent}</td>
+      <td>${b.guests}</td>
+      <td><span class="platform-badge ${pClass}">${b.platform}</span></td>
+      <td><strong>${b.group||'—'}</strong></td>
+      <td>${b.contact}</td>
+      <td>${b.notes||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Platform Stats ──
+function renderPlatforms() {
+  const counts = {};
+  bookings.forEach(b => {
+    const p = b.platform || 'Other';
+    counts[p] = (counts[p]||0) + 1;
+  });
+  const total = bookings.length || 1;
+  const dist = document.getElementById('platformDist');
+  dist.innerHTML = Object.entries(counts).map(([p,c]) => {
+    const pClass = platformClass(p);
+    return `<div class="platform-stat">
+      <div class="num" style="color:var(--${pClass==='booking'?'bookingcom':pClass==='airbnb'?'airbnb':'direct'})">${c}</div>
+      <div class="lbl">${p} (${Math.round(c/total*100)}%)</div>
+    </div>`;
+  }).join('');
+
+  // Monthly chart
+  const monthlyData = {};
+  const now = new Date();
+  for (let m = -2; m <= 3; m++) {
+    const dt = new Date(now.getFullYear(), now.getMonth()+m, 1);
+    const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
+    const daysInM = new Date(dt.getFullYear(), dt.getMonth()+1, 0).getDate();
+    let totalOcc = 0;
+    for (let d = 1; d <= daysInM; d++) {
+      const dd = new Date(dt.getFullYear(), dt.getMonth(), d);
+      totalOcc += new Set(getBookingsOnDate(dd).map(b=>b.tent)).size;
+    }
+    monthlyData[key] = Math.round(totalOcc / (daysInM * TOTAL_TENTS) * 100);
+  }
+  const mc = document.getElementById('monthlyChart');
+  const ml = document.getElementById('monthlyLabels');
+  mc.innerHTML = Object.entries(monthlyData).map(([k,v]) => {
+    const color = v >= 70 ? 'var(--accent2)' : v >= 40 ? 'var(--accent)' : 'var(--primary-light)';
+    return `<div class="occ-bar" style="height:${Math.max(v,3)}%;background:${color};flex:1"><span class="tip">${k}: ${v}% occupancy</span></div>`;
+  }).join('');
+  ml.innerHTML = Object.keys(monthlyData).map(k => `<span>${k}</span>`).join('');
+}
+
+// ══════════ TABS ══════════
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+name).style.display = 'block';
+  event.target.classList.add('active');
+}
+
+// ══════════ MODAL ══════════
+function openModal() { document.getElementById('modalOverlay').classList.add('active'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); document.getElementById('formMsg').style.display='none'; }
+
+async function submitBooking() {
+  const data = {
+    checkin: document.getElementById('fCheckin').value,
+    checkout: document.getElementById('fCheckout').value,
+    tent: document.getElementById('fTent').value,
+    guests: document.getElementById('fGuests').value,
+    platform: document.getElementById('fPlatform').value,
+    group: document.getElementById('fGroup').value,
+    contact: document.getElementById('fContact').value,
+    notes: document.getElementById('fNotes').value,
+  };
+  if (!data.checkin || !data.checkout || !data.tent) {
+    showMsg('Please fill in at least check-in, check-out, and tent number.', true);
+    return;
+  }
+
+  // If Apps Script URL configured, submit there
+  if (CONFIG.scriptUrl) {
+    try {
+      await fetch(CONFIG.scriptUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      showMsg('Booking submitted! It will appear after the next refresh.', false);
+      setTimeout(() => { closeModal(); loadData(); }, 2000);
+    } catch(e) {
+      showMsg('Error submitting. Please add this booking directly in the Google Sheet.', true);
+    }
+  } else {
+    // Add locally for demo
+    bookings.push({
+      id: String(bookings.length + 1),
+      ...data,
+      tent: parseInt(data.tent),
+      guests: parseInt(data.guests)
+    });
+    renderAll();
+    showMsg('Added locally! To save permanently, enter it in the Google Sheet.', false);
+    setTimeout(closeModal, 1500);
+  }
+}
+function showMsg(msg, isError) {
+  const el = document.getElementById('formMsg');
+  el.textContent = msg;
+  el.style.color = isError ? 'var(--accent2)' : 'var(--primary)';
+  el.style.display = 'block';
+}
+
+// ══════════ INIT ══════════
+window.addEventListener('DOMContentLoaded', () => {
+  initCalSelectors();
+  if (CONFIG.sheetId) {
+    document.getElementById('sheetUrl').value = CONFIG.csvUrl || CONFIG.sheetId;
+    document.getElementById('setupBanner').style.display = 'none';
+  }
+  if (CONFIG.scriptUrl) document.getElementById('scriptUrl').value = CONFIG.scriptUrl;
+  loadData();
+  refreshTimer = setInterval(loadData, REFRESH_INTERVAL);
+});
+</script>
+</body>
+</html>
